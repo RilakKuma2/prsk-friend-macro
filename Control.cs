@@ -10,13 +10,15 @@ internal static partial class Program
     record InstanceStatus(int Instance,string Name,bool VmRunning,bool WorkerRunning,string? Pending,
         string? Stage,string? StageTitle,string? StageStatus,string? Step,string? StepStatus,DateTimeOffset? Updated,
         int StepIndex,int StepCount,string? LastLog,bool HasError,bool HasFrame,InviteSetting? Invite,int InviteUses,int? InviteLimit,string? InviteOwner,int QueueCount,int? InviteCapacity,int? QueueCapacity,
-        InviteRecord? LoopInvite,LoopState? Loop,bool Locked,string? RunUnit,long NoticeId=0,string? Notice=null);
+        InviteRecord? LoopInvite,LoopState? Loop,bool Locked,string? RunUnit,long NoticeId=0,string? Notice=null,CaptchaState? Captcha=null);
     // Invite: "keep" leaves the codes as they are, "set" replaces the active code, "queue" appends to the queue,
     // "clear" removes the active code and the queue.
     record StartRequest(string Mode,string? From,string[]? Stages,string? Unit,string? Code,bool BootVm,int Loops=1,
         string? Invite=null,string? InviteCode=null,string? InviteMode=null,int? InviteLimit=null);
 
     static readonly ConcurrentDictionary<int,string> PendingWork=new();
+    static readonly ConcurrentDictionary<int,SemaphoreSlim> ManualInputLocks=new();
+    static bool IsAwaitingCaptcha(int instance)=>IsWorkerRunning(instance) && ReadCaptcha(ArtifactsDir(instance)) is { Active: true };
     static readonly ConcurrentDictionary<int,(long Id,DateTimeOffset At,string Text)> InstanceNotices=new();
     static long NextNoticeId;
     static void RecordNotice(int instance,string text)=>InstanceNotices[instance]=(Interlocked.Increment(ref NextNoticeId),DateTimeOffset.UtcNow,text);
@@ -151,12 +153,14 @@ internal static partial class Program
             var uses=invite==null?0:ActiveInviteUses(dir,invite);
             var notice=InstanceNotices.TryGetValue(instance,out var n) && DateTimeOffset.UtcNow-n.At<TimeSpan.FromSeconds(15)?n:(0,DateTimeOffset.MinValue,(string?)null);
             var cap=globalPool.Enabled?GlobalPoolCapacity(excludeInstance:instance):InviteCapacity(invite,uses,queue);
-            list.Add(new InstanceStatus(instance,name,vm,IsWorkerRunning(instance),PendingWork.GetValueOrDefault(instance)??ProvisionPending(instance),
+            var workerRunning=IsWorkerRunning(instance);
+            var captcha=workerRunning?ReadCaptcha(dir):null;
+            list.Add(new InstanceStatus(instance,name,vm,workerRunning,PendingWork.GetValueOrDefault(instance)??ProvisionPending(instance),
                 stage,stages.FirstOrDefault(s=>s.Name==stage) is { } stageInfo?StageTitle(stageInfo):null,Str(progress,"Status"),step,Str(checkpoint,"Status"),updated,
                 step==null?-1:flow.FindIndex(s=>s.Name==step),flow.Count,last,
                 log.Any(l=>l.Contains("Exception") || l.Contains("Timed out")),CurrentFrames.Read(instance)!=null,
                 invite,uses,invite==null?null:InviteLimit(invite),invite==null?null:owners.GetValueOrDefault(invite.Code),queue.Count,
-                cap,globalPool.Enabled?globalCap:InviteCapacity(null,0,queue),CurrentLoopInvite(dir),ReadLoop(dir),IsLocked(instance),RunningUnit(instance),notice.Item1,notice.Item3));
+                cap,globalPool.Enabled?globalCap:InviteCapacity(null,0,queue),CurrentLoopInvite(dir),ReadLoop(dir),IsLocked(instance),RunningUnit(instance),notice.Item1,notice.Item3,captcha));
         }
         return list;
     }
@@ -347,6 +351,7 @@ internal static partial class Program
         // No worker owns the instance, so stop requests left from an earlier run are stale.
         Directory.CreateDirectory(ArtifactsDir(instance));
         foreach(var stop in new[]{"macro.stop","story.stop"}) File.Delete(Path.Combine(ArtifactsDir(instance),stop));
+        ClearCaptcha(ArtifactsDir(instance));
         var info=new ProcessStartInfo(MacroExecutable()) { WorkingDirectory=Workspace,UseShellExecute=false,CreateNoWindow=true };
         foreach(var arg in args) info.ArgumentList.Add(arg);
         var process=Process.Start(info)!;
@@ -490,10 +495,23 @@ internal static partial class Program
 
     static byte[]? LastFrame(int instance)=>CurrentFrames.Read(instance)?.Png;
 
-    // Manual input is only accepted while no worker owns the instance, and the lock is held during the input.
+    // Manual input is accepted while idle (holding instance.lock) or while the worker is paused awaiting manual CAPTCHA.
     static async Task<string> ManualInput(int instance,string command)
     {
         await RequireVm(instance); RequireUnlocked(instance);
+        if(IsAwaitingCaptcha(instance))
+        {
+            var gate=ManualInputLocks.GetOrAdd(instance,_=>new SemaphoreSlim(1,1));
+            await gate.WaitAsync();
+            try
+            {
+                await Run(AdbOf(instance),"-s",SerialOf(instance),"shell",command);
+                await Task.Delay(220);
+                try { await CaptureScreen(instance,false); } catch { }
+            }
+            finally { gate.Release(); }
+            return "ok";
+        }
         var path=Path.Combine(InstanceDir(instance),"instance.lock");
         Directory.CreateDirectory(InstanceDir(instance));
         FileStream hold;

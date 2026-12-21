@@ -149,6 +149,7 @@ internal static partial class Program
                 return 0;
             }
             if(args[0]=="check-onboarding") { using var shot=new Bitmap(args[1]); Console.WriteLine($"BaseDialog={IsBaseDataDialog(shot)}, BasicSelected={BasicDataSelected(shot)}, MovieConfirm={IsMovieConfirm(shot)}, Downloading={IsDataDownloadProgress(shot)}"); return 0; }
+            if(args[0]=="check-captcha") { await VerifyCaptcha(args[1],args.ElementAtOrDefault(2)); return 0; }
             var instanceOption=Array.IndexOf(args,"--instance");
             if(instanceOption>=0)
             {
@@ -297,7 +298,7 @@ internal static partial class Program
         // A stop asked from the panel is not a failure: it is logged without the exception, so the card does not show one.
         catch(OperationCanceledException ex) when(StopRequested || File.Exists("artifacts/macro.stop")) { if(args.FirstOrDefault() is "run" or "tutorial" or "stage" or "resume") FinishTimingTurn("stopped"); Console.WriteLine(ex.Message.StartsWith("Stopped")?ex.Message:"Stopped: "+ex.Message); return 1; }
         catch(Exception ex) { if(args.FirstOrDefault() is "run" or "tutorial" or "stage" or "resume") FinishTimingTurn("failed"); if(HasCurrentFrame) SaveCurrentEvidence("artifacts/error.webp"); Console.Error.WriteLine(ex.ToString()); return 1; }
-        finally { if(FrameSender!=null) await FrameSender.DisposeAsync(); CurrentFrames.Clear(); if(args.FirstOrDefault() is "run" or "register-invite" or "tutorial" or "stage" or "resume") try { File.Delete("artifacts/worker.pid"); } catch { } }
+        finally { ClearCaptcha("artifacts"); if(FrameSender!=null) await FrameSender.DisposeAsync(); CurrentFrames.Clear(); if(args.FirstOrDefault() is "run" or "register-invite" or "tutorial" or "stage" or "resume") try { File.Delete("artifacts/worker.pid"); } catch { } }
     }
     static List<Step> StepsForStage(string name)
     {
@@ -712,6 +713,7 @@ internal static partial class Program
                 }
                 await Snapshot(quiet:true);
                 double difference;
+                var captchaLoading=false;
                 using(var screen=LoadCurrentScreen())
                 {
                     if(screen.Width!=960 || screen.Height!=540) throw new Exception("Flow requires 960x540. No tap sent.");
@@ -791,6 +793,14 @@ internal static partial class Program
                         lastActivityCheck=DateTime.MinValue; startupRestarts=0; previous=null;
                         continue;
                     }
+                    if(await IsCaptchaScreen(screen))
+                    {
+                        await WaitForManualCaptcha(step.Name);
+                        waitStarted=DateTime.UtcNow; deadline=waitStarted.AddMinutes(10);
+                        lastActivityCheck=DateTime.MinValue; lastMovieTap=DateTime.UtcNow; lastRecovery=DateTime.UtcNow; startupRestarts=0; previous=null;
+                        continue;
+                    }
+                    captchaLoading=HasCaptchaModalFrame(screen) || IsCaptchaLoadingBackdrop(screen);
                     if(await RecoverStalledTitle(screen)) { lastActivityCheck=DateTime.MinValue; previous=null; continue; }
                     // Universal stall auto-restart across all steps/stages (except while downloading game data):
                     // Stalls 1-3 (75s each): restart game app and recover step/stage.
@@ -994,7 +1004,8 @@ internal static partial class Program
                     lastMovieTap=DateTime.UtcNow;
                     continue;
                 }
-                if(step.Name is "tutorial-download" or "opening-skip" or "opening-confirm" && DateTime.UtcNow-lastMovieTap>TimeSpan.FromSeconds(3))
+                var tapInterval=step.Name=="tutorial-download"?TimeSpan.FromSeconds(8):TimeSpan.FromSeconds(3);
+                if(step.Name is "tutorial-download" or "opening-skip" or "opening-confirm" && !captchaLoading && DateTime.UtcNow-lastMovieTap>tapInterval)
                 {
                     var activity=await Shell(ResumedActivity);
                     if(activity.Contains(Package)) await Shell("input tap 480 270");
@@ -1436,7 +1447,7 @@ internal static partial class Program
     }
     static async Task DismissTutorialPanels(Step? after)
     {
-        var seen=false; var absent=0; var deadline=DateTime.UtcNow.AddSeconds(90);
+        var seen=false; var absent=0; var lastStoryAction=DateTime.MinValue; var deadline=DateTime.UtcNow.AddSeconds(90);
         while(DateTime.UtcNow<deadline)
         {
             if(StopRequested) throw new OperationCanceledException();
@@ -1446,6 +1457,12 @@ internal static partial class Program
             if(await DismissTutorialPanel(screen)) { seen=true; absent=0; }
             else if(after!=null && Matches(screen,after)) return;
             else if(await DismissNotice(screen)) { absent=0; }
+            else if(DateTime.UtcNow-lastStoryAction>TimeSpan.FromSeconds(2) && (StorySkipConfirmation(screen) || StoryMenuExpanded(screen) || IsStoryReader(screen)))
+            {
+                absent=0;
+                await Shell(StorySkipConfirmation(screen)?"input tap 570 318":StoryMenuExpanded(screen)?"input tap 863 226":"input tap 928 32");
+                lastStoryAction=DateTime.UtcNow;
+            }
             else if(seen && ++absent>=3) return;
             await Task.Delay(500);
         }

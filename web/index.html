@@ -202,8 +202,37 @@ select.field{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xml
 .detail{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px}
 .screen{position:relative;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:16/9}
 .screen img{width:100%;height:100%;object-fit:contain;display:block;user-select:none;-webkit-user-drag:none}
-.screen.tap{cursor:crosshair;box-shadow:0 0 0 2px var(--accent)}
-.screen .ripple{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;border:2px solid #fff;animation:rip .5s ease-out forwards;pointer-events:none}
+.screen.tap{cursor:crosshair;box-shadow:0 0 0 2px var(--accent);touch-action:none}
+.screen .ripple,.cap-stage .ripple{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;border:2px solid #fff;background:rgba(49,130,246,.22);animation:rip .5s ease-out forwards;pointer-events:none}
+.swipe-line{position:absolute;height:3px;background:var(--accent);border-radius:2px;transform-origin:0 50%;pointer-events:none;box-shadow:0 0 6px rgba(49,130,246,.7)}
+.swipe-dot{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--accent);border:2px solid #fff;pointer-events:none}
+.captcha-banner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 14px;padding:14px 18px;margin-bottom:14px;border-radius:18px;background:var(--orange-weak);box-shadow:0 0 0 1.5px var(--orange) inset}
+.captcha-banner-text{display:flex;align-items:center;gap:10px;min-width:0;font-size:14.5px;font-weight:700;color:var(--orange)}
+.captcha-banner-text i{width:9px;height:9px;border-radius:50%;background:var(--orange);flex:none;animation:pulse 1.4s infinite}
+.captcha-banner-acts{display:flex;flex-wrap:wrap;gap:6px}
+.captcha-banner-acts .btn{height:36px;padding:0 14px;font-size:13.5px;border-radius:11px;background:var(--orange);color:#fff}
+.card.captcha{outline:2px solid var(--orange);outline-offset:-2px}
+.captcha-pill{margin-top:8px;display:inline-flex;align-items:center;gap:6px;max-width:100%;height:30px;padding:0 12px;border-radius:10px;background:var(--orange-weak);color:var(--orange);font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.captcha-pill:hover{filter:brightness(.96)}
+.dcap-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;margin-bottom:10px;border-radius:12px;background:var(--orange-weak);color:var(--orange);font-size:13.5px;font-weight:600}
+.dcap-bar .btn{height:32px;padding:0 12px;font-size:13px;border-radius:9px;background:var(--orange);color:#fff;flex:none}
+.cap-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.cap-tabs button{height:32px;padding:0 12px;border-radius:16px;background:var(--fill);color:var(--text-2);font-size:13px;font-weight:600}
+.cap-tabs button.on{background:var(--orange);color:#fff}
+.cap-prompt{padding:12px 16px;margin-bottom:12px;border-radius:14px;background:var(--orange-weak);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cap-prompt-main{min-width:0;flex:1}
+.cap-prompt-ko{font-size:18px;font-weight:800;color:var(--text);line-height:1.3;word-break:keep-all}
+.cap-prompt-ja{margin-top:2px;font-size:12.5px;color:var(--text-2);word-break:break-all}
+.cap-prompt-src{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:var(--surface);font-size:11px;font-weight:600;color:var(--text-3)}
+.cap-stage-wrap{display:flex;justify-content:center}
+.cap-stage{position:relative;width:100%;border-radius:16px;overflow:hidden;background:#141418;aspect-ratio:16/9;cursor:crosshair;touch-action:none;user-select:none}
+.cap-stage.zoom{aspect-ratio:600/520;max-width:520px}
+.cap-stage img{position:relative;display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.cap-stage.zoom img{position:absolute;max-width:none;width:160%;height:103.846%;left:-30%;top:-1.923%;object-fit:fill}
+.cap-stage .stamp{position:absolute;right:10px;bottom:10px;padding:3px 8px;border-radius:8px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;pointer-events:none}
+.cap-tools{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
+.cap-tools .btn{height:40px;padding:0 16px;font-size:14px;border-radius:12px}
+.cap-hint{margin-top:8px;text-align:center;font-size:12.5px;color:var(--text-3)}
 @keyframes rip{from{transform:scale(.4);opacity:1}to{transform:scale(1.6);opacity:0}}
 .screen .stamp{position:absolute;right:10px;bottom:10px;padding:3px 8px;border-radius:8px;background:rgba(0,0,0,.55);color:#fff;font-size:12px}
 .tools{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap;align-items:center}
@@ -434,6 +463,7 @@ select.field{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xml
     <span class="chip run" id="provPill" style="display:none"><i></i><em style="font-style:normal"></em></span>
     <div class="sel-actions"><button id="selectAll">전체 선택</button><button id="selectNone">선택 해제</button></div>
   </section>
+  <div class="captcha-banner" id="captchaBanner" style="display:none"></div>
   <main class="grid" id="grid"></main>
 </div>
 
@@ -492,6 +522,7 @@ select.field{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xml
   <div class="sheet-body">
     <div class="detail">
       <div>
+        <div class="dcap-bar" id="dCaptchaBar" style="display:none"><span id="dCaptchaText"></span><button type="button" class="btn" id="dCaptchaOpen">캡챠 풀기</button></div>
         <div class="screen" id="screen"><img id="screenImg" alt=""><span class="stamp" id="stamp"></span></div>
         <div class="tools">
           <button class="btn primary" id="capture">캡쳐</button>
@@ -679,6 +710,30 @@ select.field{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xml
   </div>
 </section>
 
+<!-- CAPTCHA solver sheet -->
+<section class="sheet wide" id="captchaSheet">
+  <div class="sheet-head"><div><h2 id="capTitle">캡챠 인증</h2><p id="capSub"></p></div><button class="x" data-close>✕</button></div>
+  <div class="sheet-body">
+    <div class="cap-tabs" id="capTabs" style="display:none"></div>
+    <div class="cap-prompt">
+      <div class="cap-prompt-main">
+        <div class="cap-prompt-ko" id="capPromptKo">캡챠 화면을 불러오는 중…</div>
+        <div class="cap-prompt-ja" id="capPromptJa"></div>
+      </div>
+      <button type="button" class="btn tonal" id="capRefreshBtn" style="height:36px;padding:0 12px;font-size:13px;flex:none">번역 새로고침</button>
+    </div>
+    <div class="cap-stage-wrap">
+      <div class="cap-stage zoom" id="capStage"><img id="capImg" alt=""><span class="stamp" id="capStamp"></span></div>
+    </div>
+    <div class="cap-tools">
+      <button type="button" class="btn tonal" id="capUpBtn">▲ 위로</button>
+      <button type="button" class="btn tonal" id="capDownBtn">▼ 아래로</button>
+      <button type="button" class="btn tonal" id="capZoomBtn">전체 화면</button>
+    </div>
+    <div class="cap-hint">탭해서 선택하고, 위아래로 드래그하거나 스크롤 버튼으로 숨겨진 아래 칸과 확인 버튼을 찾으세요.</div>
+  </div>
+</section>
+
 <div class="lightbox" id="lightbox"><img alt=""></div>
 <div class="toast" id="toast"></div>
 
@@ -713,7 +768,14 @@ Object.assign(DICT.ja,{"초대 코드":"招待コード","지금 코드":"現在
   "재시작 후 복귀":"再起動後に復帰","재시작 {0}회 · {1}":"再起動 {0}回 · {1}","이전 턴 기록":"過去の周回記録",
   "진행 중":"進行中","완료":"完了","중지됨":"停止","실패":"失敗",
   "타이틀 멈춤":"タイトル停止","게임 재실행":"ゲーム再起動","VM 재부팅":"VM再起動","스테이지 재시도":"段階リトライ","새 계정 재시작":"新アカウントやり直し",
-  "{0}시간 {1}분 {2}초":"{0}時間{1}分{2}秒","{0}분 {1}초":"{0}分{1}秒","{0}초":"{0}秒"});
+  "{0}시간 {1}분 {2}초":"{0}時間{1}分{2}秒","{0}분 {1}초":"{0}分{1}秒","{0}초":"{0}秒",
+  "캡챠":"CAPTCHA","캡챠 대기":"CAPTCHA待ち","캡챠 풀기":"CAPTCHAを解く","캡챠 인증":"CAPTCHA認証",
+  "캡챠 인증이 필요해요 ({0}대)":"CAPTCHA認証が必要です（{0}台）","캡챠 화면을 불러오는 중…":"CAPTCHA画面を読み込み中…",
+  "지시문을 읽는 중…":"指示文を読み取り中…","번역 새로고침":"翻訳を更新","▲ 위로":"▲ 上へ","▼ 아래로":"▼ 下へ",
+  "전체 화면":"全体表示","캡챠 확대":"CAPTCHA拡大",
+  "탭해서 선택하고, 위아래로 드래그하거나 스크롤 버튼으로 숨겨진 아래 칸과 확인 버튼을 찾으세요.":"タップして選択し、上下ドラッグまたはスクロールボタンで下の画像や確認ボタンを押してください。",
+  "{0}번 캡챠 완료! 매크로를 이어서 진행합니다.":"{0}番のCAPTCHA完了！マクロを再開します。","캡챠가 감지되었어요. 직접 풀어주세요.":"CAPTCHAを検出しました。手動で解いてください。",
+  "무료 번역":"無料翻訳","오프라인 사전":"オフライン辞書","원문":"原文","캡챠 대기 중":"CAPTCHA待機中"});
 Object.assign(DICT.en,{"초대 코드":"Invitation code","지금 코드":"Current codes","새 코드":"New code","{0}대에 초대 코드를 저장했어요":"Saved the invitation code on {0}","{0}대 대기열에 추가했어요":"Queued the code on {0}",
   "{0} VM을 만들고 복제하고 세팅해요":"Create, copy and set up {0} VMs","{0} VM에 게임을 설치하고 세팅해요":"Install the game on a {0} VM and set it up","{0}에서 VM이 완전히 삭제돼요. 매크로 기록은 local/removed에 남아요.":"The VM is deleted from {0}. Macro records stay in local/removed.",
   "VM은 {0} 멀티 인스턴스 매니저에서 만들어요":"Create VMs in the {0} multi-instance manager",
@@ -736,7 +798,14 @@ Object.assign(DICT.en,{"초대 코드":"Invitation code","지금 코드":"Curren
   "재시작 후 복귀":"Restart & recover","재시작 {0}회 · {1}":"{0} restarts · {1}","이전 턴 기록":"Previous turns",
   "진행 중":"Running","완료":"Complete","중지됨":"Stopped","실패":"Failed",
   "타이틀 멈춤":"Title stall","게임 재실행":"Game restart","VM 재부팅":"VM reboot","스테이지 재시도":"Stage retry","새 계정 재시작":"Fresh start",
-  "{0}시간 {1}분 {2}초":"{0}h {1}m {2}s","{0}분 {1}초":"{0}m {1}s","{0}초":"{0}s"});
+  "{0}시간 {1}분 {2}초":"{0}h {1}m {2}s","{0}분 {1}초":"{0}m {1}s","{0}초":"{0}s",
+  "캡챠":"CAPTCHA","캡챠 대기":"Awaiting CAPTCHA","캡챠 풀기":"Solve CAPTCHA","캡챠 인증":"CAPTCHA Verification",
+  "캡챠 인증이 필요해요 ({0}대)":"CAPTCHA required ({0})","캡챠 화면을 불러오는 중…":"Loading CAPTCHA screen…",
+  "지시문을 읽는 중…":"Reading prompt…","번역 새로고침":"Refresh translation","▲ 위로":"▲ Scroll up","▼ 아래로":"▼ Scroll down",
+  "전체 화면":"Full screen","캡챠 확대":"Zoom CAPTCHA",
+  "탭해서 선택하고, 위아래로 드래그하거나 스크롤 버튼으로 숨겨진 아래 칸과 확인 버튼을 찾으세요.":"Tap tiles to select, and drag vertically or use the scroll buttons to reach lower rows and Submit.",
+  "{0}번 캡챠 완료! 매크로를 이어서 진행합니다.":"{0} CAPTCHA complete! Resuming macro.","캡챠가 감지되었어요. 직접 풀어주세요.":"CAPTCHA detected. Please solve it manually.",
+  "무료 번역":"Free API","오프라인 사전":"Offline glossary","원문":"Original","캡챠 대기 중":"Waiting for CAPTCHA"});
 const isMac=()=>state.meta?.emulator==='bluestacks';
 const block=()=>state.meta?.block||1000;
 const emus=()=>state.meta?.emulators||[];
@@ -838,6 +907,7 @@ async function act(fn){try{const r=await fn();if(r&&r.message)toast(r.message);r
 
 function status(i){
   if(i.pending) return ['wait',i.pending];
+  if(i.captcha?.active) return ['wait',t('캡챠 대기')];
   if(i.workerRunning) return ['run',t('실행 중')];
   if(i.locked) return ['',t('잠금')];
   if(!i.vmRunning) return ['',t('꺼짐')];
@@ -868,9 +938,10 @@ function render(){
       card=document.createElement('article');card.className='card';card.dataset.i=i.instance;
       card.innerHTML=`<div class="thumb"><img alt=""><div class="empty">${t('화면 없음')}</div><button class="check" aria-label="${t('선택')}">${CHECK}</button><button class="lockbtn" aria-label="${t('잠금')}"></button></div>
         <div class="body"><div class="row"><div style="min-width:0"><div class="name">${nth(i.instance)}</div><div class="sub">${esc(i.name)}</div></div><span class="chip"><i></i><em></em><img class="unit-ic" alt="" hidden></span></div>
-        <div class="stage"></div><div class="step"><code></code><span></span></div><div class="bar"><div></div></div><div class="inv"></div></div>`;
+        <div class="stage"></div><div class="step"><code></code><span></span></div><div class="bar"><div></div></div><div class="inv"></div><button type="button" class="captcha-pill" style="display:none"></button></div>`;
       card.querySelector('.check').onclick=e=>{e.stopPropagation();toggle(i.instance)};
       card.querySelector('.lockbtn').onclick=e=>{e.stopPropagation();setLock(i.instance,!cur(i.instance).locked)};
+      card.querySelector('.captcha-pill').onclick=e=>{e.stopPropagation();openCaptcha(i.instance)};
       // The screenshot selects the instance; the rest of the card opens its details.
       card.querySelector('.thumb').onclick=e=>{e.stopPropagation();if(cur(i.instance)?.locked)return toast(t('잠긴 인스턴스는 선택할 수 없어요'));toggle(i.instance)};
       card.onclick=()=>openDetail(i.instance);
@@ -887,13 +958,20 @@ function render(){
     card.querySelector('.stage').textContent=i.stageTitle||i.stage||t('기록 없음');
     card.querySelector('.step code').textContent=i.step||'';
     card.querySelector('.step span').textContent=ago(i.updated);
+    const capOn=!!i.captcha?.active;
+    card.classList.toggle('captcha',capOn);
+    const cp=card.querySelector('.captcha-pill');
+    cp.style.display=capOn?'':'none';
+    if(capOn)cp.textContent=t('캡챠 풀기')+(i.captcha.promptKo||i.captcha.promptJa?` · ${i.captcha.promptKo||i.captcha.promptJa}`:'');
     card.querySelector('.bar div').style.width=(i.stepIndex>=0?Math.round((i.stepIndex+1)/i.stepCount*100):0)+'%';
     card.querySelector('.inv').innerHTML=invLine(i);
     const img=card.querySelector('.thumb img'),empty=card.querySelector('.empty');
     empty.style.display=i.hasFrame?'none':'';
-    const due=!frameAt[i.instance]||(i.workerRunning&&Date.now()-frameAt[i.instance]>3000);
+    const due=!frameAt[i.instance]||((i.workerRunning||capOn)&&Date.now()-frameAt[i.instance]>(capOn?1500:3000));
     if(i.hasFrame&&due&&!img.dataset.fresh){frameAt[i.instance]=Date.now();setPreviewImage(img,`/api/instances/${i.instance}/frame?t=${Date.now()}`)}
   }
+  renderCaptchaBanner();
+  if(capInst!=null)syncCaptchaSheet();
   // Cards of VMs that were removed go away.
   grid.querySelectorAll('.card').forEach(c=>{if(!state.list.some(i=>i.instance===+c.dataset.i)){releasePreviewImage(c.querySelector('.thumb img'));c.remove()}});
   renderEmu();
@@ -965,7 +1043,7 @@ let open=[];
 // Each newly opened sheet stacks above the open ones; the scrim sits just under the top sheet so the ones below dim.
 function restack(){const top=open[open.length-1];if(top)$('#scrim').style.zIndex=+top.style.zIndex-1}
 function show(id){const el=$(id);open=open.filter(x=>x!==el);open.push(el);el.style.zIndex=31+open.length*2;restack();el.classList.add('show');$('#scrim').classList.add('show')}
-function hide(el){el=el||open.pop();if(!el)return;open=open.filter(x=>x!==el);el.classList.remove('show');if(!open.length)$('#scrim').classList.remove('show');else restack();if(el.id==='detail')closeDetail()}
+function hide(el){el=el||open.pop();if(!el)return;open=open.filter(x=>x!==el);el.classList.remove('show');if(!open.length)$('#scrim').classList.remove('show');else restack();if(el.id==='detail')closeDetail();if(el.id==='captchaSheet')closeCaptcha()}
 $('#scrim').onclick=()=>hide();
 $$('[data-close]').forEach(b=>b.onclick=()=>hide(b.closest('.sheet')));
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('#lightbox').classList.contains('show'))return $('#lightbox').classList.remove('show');hide()});
@@ -1153,9 +1231,11 @@ function renderDetail(){
   $('[data-vm="launch"]').disabled=i.locked||i.vmRunning||!!i.pending;
   ['launch-game','reboot','quit'].forEach(a=>$(`[data-vm="${a}"]`).disabled=i.locked||!i.vmRunning);
   $('[data-vmx="clone"]').disabled=i.locked||i.workerRunning||!!i.pending;$('[data-vmx="remove"]').disabled=i.locked||i.workerRunning||!!i.pending;
-  const manual=!i.locked&&i.vmRunning&&!i.workerRunning;
+  const manual=!i.locked&&i.vmRunning&&(!i.workerRunning||!!i.captcha?.active);
   $('#tapMode').disabled=!manual;$$('[data-key]').forEach(b=>b.disabled=!manual);
   if(!manual&&state.tap){state.tap=false;$('#screen').classList.remove('tap');$('#tapMode').className='btn tonal'}
+  const dcb=$('#dCaptchaBar');
+  if(dcb){dcb.style.display=i.captcha?.active?'':'none';if(i.captcha?.active)$('#dCaptchaText').textContent=i.captcha.promptKo||i.captcha.promptJa||t('캡챠가 감지되었어요. 직접 풀어주세요.');}
   $('#capture').disabled=$('#live').disabled=!i.vmRunning;
 }
 function setShot(blob,label){if(shotUrl)URL.revokeObjectURL(shotUrl);shotUrl=URL.createObjectURL(blob);$('#screenImg').src=shotUrl;$('#stamp').textContent=label}
@@ -1171,12 +1251,176 @@ $('#capture').onclick=()=>capture();
 $('#live').onclick=()=>{if(state.live)return stopLive();state.live=true;$('#live').className='btn primary';$('#live').textContent=t('실시간 끄기');capture(true);liveTimer=setInterval(()=>capture(true),1200)};
 $('#download').onclick=()=>{if(!shotUrl)return toast(t('먼저 캡쳐하세요'),true);const a=document.createElement('a');a.href=shotUrl;a.download=`vm${state.detail}-${new Date().toISOString().slice(0,19).replace(/[:T]/g,'')}.png`;a.click()};
 $('#tapMode').onclick=()=>{state.tap=!state.tap;$('#screen').classList.toggle('tap',state.tap);$('#tapMode').className='btn '+(state.tap?'primary':'tonal');if(state.tap&&!state.live)$('#live').click()};
-$('#screenImg').onclick=async e=>{
-  if(!state.tap)return;const img=e.target,r=img.getBoundingClientRect();
-  const x=Math.round((e.clientX-r.left)/r.width*960),y=Math.round((e.clientY-r.top)/r.height*540);
-  const dot=document.createElement('span');dot.className='ripple';dot.style.left=(e.clientX-r.left)+'px';dot.style.top=(e.clientY-r.top)+'px';$('#screen').appendChild(dot);setTimeout(()=>dot.remove(),500);
-  try{await api(`/instances/${state.detail}/tap`,{x,y});setTimeout(()=>capture(true),400)}catch(err){toast(err.message,true)}
+function bindPointerGesture(stage,img,getCrop,enabled,onAction){
+  let drag=null,line=null,dot=null;
+  const clearVisual=()=>{line?.remove();dot?.remove();line=dot=null};
+  const toDevice=(clientX,clientY)=>{
+    const r=stage.getBoundingClientRect(),c=getCrop();
+    const x=Math.round(c.l+Math.max(0,Math.min(1,(clientX-r.left)/r.width))*c.w);
+    const y=Math.round(c.t+Math.max(0,Math.min(1,(clientY-r.top)/r.height))*c.h);
+    return {x:Math.max(0,Math.min(959,x)),y:Math.max(0,Math.min(539,y)),lx:clientX-r.left,ly:clientY-r.top};
+  };
+  stage.addEventListener('pointerdown',e=>{
+    if(!enabled()||e.button>0)return;
+    e.preventDefault();
+    try{stage.setPointerCapture(e.pointerId)}catch(_){}
+    const p=toDevice(e.clientX,e.clientY);
+    drag={id:e.pointerId,sx:e.clientX,sy:e.clientY,start:p,at:Date.now()};
+    clearVisual();
+  });
+  stage.addEventListener('pointermove',e=>{
+    if(!drag||drag.id!==e.pointerId)return;
+    const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy,dist=Math.hypot(dx,dy);
+    if(dist<8)return;
+    const curPt=toDevice(e.clientX,e.clientY);
+    if(!dot){dot=document.createElement('span');dot.className='swipe-dot';dot.style.left=drag.start.lx+'px';dot.style.top=drag.start.ly+'px';stage.appendChild(dot)}
+    if(!line){line=document.createElement('span');line.className='swipe-line';stage.appendChild(line)}
+    const vx=curPt.lx-drag.start.lx,vy=curPt.ly-drag.start.ly;
+    line.style.left=drag.start.lx+'px';line.style.top=drag.start.ly+'px';
+    line.style.width=Math.hypot(vx,vy)+'px';
+    line.style.transform=`rotate(${Math.atan2(vy,vx)}rad)`;
+  });
+  const finish=async(e,cancel)=>{
+    if(!drag||drag.id!==e.pointerId)return;
+    const d=drag;drag=null;clearVisual();
+    try{stage.releasePointerCapture(e.pointerId)}catch(_){}
+    if(cancel)return;
+    const end=toDevice(e.clientX,e.clientY),dist=Math.hypot(e.clientX-d.sx,e.clientY-d.sy);
+    if(dist<12){
+      const rip=document.createElement('span');rip.className='ripple';rip.style.left=d.start.lx+'px';rip.style.top=d.start.ly+'px';stage.appendChild(rip);setTimeout(()=>rip.remove(),500);
+      await onAction({type:'tap',x:d.start.x,y:d.start.y});
+    }else{
+      const dur=Math.min(800,Math.max(180,Date.now()-d.at));
+      await onAction({type:'swipe',x1:d.start.x,y1:d.start.y,x2:end.x,y2:end.y,durationMs:dur});
+    }
+  };
+  stage.addEventListener('pointerup',e=>finish(e,false));
+  stage.addEventListener('pointercancel',e=>finish(e,true));
+}
+bindPointerGesture($('#screen'),$('#screenImg'),()=>({l:0,t:0,w:960,h:540}),()=>state.tap&&state.detail!=null,async g=>{
+  const n=state.detail;if(n==null)return;
+  try{
+    if(g.type==='tap')await api(`/instances/${n}/tap`,{x:g.x,y:g.y});
+    else await api(`/instances/${n}/swipe`,{x1:g.x1,y1:g.y1,x2:g.x2,y2:g.y2,durationMs:g.durationMs});
+    setTimeout(()=>capture(true),350);
+  }catch(err){toast(err.message,true)}
+});
+/* CAPTCHA solver sheet */
+let capInst=null,capTimer=null,capShotUrl=null,capZoom=true,capSeenActive=false,capWheelLock=0,capLoadingFrame=false;
+const CAP_SOURCE={google:'무료 번역',mymemory:'무료 번역',glossary:'오프라인 사전','glossary-partial':'오프라인 사전',original:'원문',raw:'원문','raw-pattern':'원문'};
+function captchaWaitingList(){return state.list.filter(i=>i.captcha?.active)}
+function renderCaptchaBanner(){
+  const waiting=captchaWaitingList(),box=$('#captchaBanner');
+  document.title=(waiting.length?`[${t('캡챠')} ${waiting.length}] `:'')+t('셐친구초대매크로');
+  if(!waiting.length){box.style.display='none';box.innerHTML='';return}
+  box.style.display='';
+  box.innerHTML=`<div class="captcha-banner-text"><i></i><span>${esc(t('캡챠 인증이 필요해요 ({0}대)',waiting.length))}</span></div>`+
+    `<div class="captcha-banner-acts">${waiting.map(i=>`<button type="button" class="btn" data-cap="${i.instance}">${esc(nth(i.instance)+' · '+(i.captcha.promptKo||i.captcha.promptJa||t('캡챠 풀기')))}</button>`).join('')}</div>`;
+  box.querySelectorAll('[data-cap]').forEach(b=>b.onclick=()=>openCaptcha(+b.dataset.cap));
+}
+function renderCapPrompt(cap){
+  const ko=$('#capPromptKo'),ja=$('#capPromptJa');
+  if(cap?.promptKo){
+    ko.textContent=cap.promptKo;
+    const src=cap.translateSource&&CAP_SOURCE[cap.translateSource]?`<span class="cap-prompt-src">${esc(t(CAP_SOURCE[cap.translateSource]))}</span>`:'';
+    ja.innerHTML=cap.promptJa&&cap.promptJa!==cap.promptKo?`${esc(cap.promptJa)}${src}`:src;
+  }else if(cap?.promptJa){
+    ko.textContent=cap.promptJa;
+    ja.textContent='';
+  }else{
+    ko.textContent=t('지시문을 읽는 중…');
+    ja.textContent=cap?.ocrError||'';
+  }
+}
+function renderCapTabs(){
+  const waiting=captchaWaitingList(),box=$('#capTabs');
+  if(waiting.length<=1){box.style.display='none';box.innerHTML='';return}
+  box.style.display='';
+  box.innerHTML=waiting.map(i=>`<button type="button" class="${i.instance===capInst?'on':''}" data-captab="${i.instance}">${esc(nth(i.instance))}</button>`).join('');
+  box.querySelectorAll('[data-captab]').forEach(b=>b.onclick=()=>openCaptcha(+b.dataset.captab));
+}
+function setCapShot(blob,label){if(capShotUrl)URL.revokeObjectURL(capShotUrl);capShotUrl=URL.createObjectURL(blob);$('#capImg').src=capShotUrl;$('#capStamp').textContent=label}
+async function loadCapFrame(fallbackScreen=false){
+  const n=capInst;if(n==null||capLoadingFrame)return;
+  capLoadingFrame=true;
+  try{
+    let r=await fetch(`/api/instances/${n}/frame?t=${Date.now()}`);
+    if(!r.ok&&fallbackScreen)r=await fetch(`/api/instances/${n}/screen`);
+    if(r.ok&&capInst===n){const blob=await r.blob();if(capInst===n)setCapShot(blob,new Date().toLocaleTimeString(LOCALE[lang],{hour:'2-digit',minute:'2-digit',second:'2-digit'}))}
+  }catch(_){}
+  finally{capLoadingFrame=false}
+}
+function syncCaptchaSheet(){
+  const i=cur(capInst);if(!i)return;
+  renderCapTabs();
+  if(i.captcha?.active){
+    capSeenActive=true;
+    $('#capTitle').textContent=nth(i.instance)+' · '+t('캡챠 인증');
+    $('#capSub').textContent=i.name;
+    renderCapPrompt(i.captcha);
+    return;
+  }
+  if(capSeenActive){
+    const done=capInst;
+    toast(t('{0}번 캡챠 완료! 매크로를 이어서 진행합니다.',done%block()));
+    const next=captchaWaitingList().find(x=>x.instance!==done);
+    if(next)openCaptcha(next.instance);
+    else hide($('#captchaSheet'));
+  }
+}
+function openCaptcha(n){
+  const i=cur(n);if(!i)return;
+  if(capShotUrl){URL.revokeObjectURL(capShotUrl);capShotUrl=null;$('#capImg').removeAttribute('src')}
+  capInst=n;capSeenActive=!!i.captcha?.active;
+  clearInterval(capTimer);
+  $('#capTitle').textContent=nth(n)+' · '+t('캡챠 인증');
+  $('#capSub').textContent=i.name;
+  $('#capStamp').textContent='';
+  $('#capStage').classList.toggle('zoom',capZoom);
+  $('#capZoomBtn').textContent=t(capZoom?'전체 화면':'캡챠 확대');
+  renderCapTabs();
+  renderCapPrompt(i.captcha);
+  show('#captchaSheet');
+  loadCapFrame(true);
+  capTimer=setInterval(()=>loadCapFrame(false),700);
+}
+function closeCaptcha(){
+  capInst=null;capSeenActive=false;
+  clearInterval(capTimer);capTimer=null;
+  if(capShotUrl){URL.revokeObjectURL(capShotUrl);capShotUrl=null;$('#capImg').removeAttribute('src')}
+}
+$('#dCaptchaOpen').onclick=()=>{if(state.detail!=null)openCaptcha(state.detail)};
+$('#capZoomBtn').onclick=()=>{capZoom=!capZoom;$('#capStage').classList.toggle('zoom',capZoom);$('#capZoomBtn').textContent=t(capZoom?'전체 화면':'캡챠 확대')};
+$('#capRefreshBtn').onclick=async()=>{
+  const n=capInst;if(n==null)return;
+  try{
+    const d=await api(`/instances/${n}/captcha/refresh`,{});
+    if(capInst===n){renderCapPrompt(d);await loadCapFrame(true)}
+  }catch(e){toast(e.message,true)}
 };
+async function capSwipe(x1,y1,x2,y2,durationMs=280){
+  const n=capInst;if(n==null)return;
+  try{await api(`/instances/${n}/swipe`,{x1,y1,x2,y2,durationMs});await loadCapFrame(false)}
+  catch(e){toast(e.message,true)}
+}
+$('#capUpBtn').onclick=()=>capSwipe(480,170,480,390,280);
+$('#capDownBtn').onclick=()=>capSwipe(480,390,480,170,280);
+bindPointerGesture($('#capStage'),$('#capImg'),()=>capZoom?{l:180,t:10,w:600,h:520}:{l:0,t:0,w:960,h:540},()=>capInst!=null,async g=>{
+  const n=capInst;if(n==null)return;
+  try{
+    if(g.type==='tap')await api(`/instances/${n}/tap`,{x:g.x,y:g.y});
+    else await api(`/instances/${n}/swipe`,{x1:g.x1,y1:g.y1,x2:g.x2,y2:g.y2,durationMs:g.durationMs});
+    await loadCapFrame(false);
+  }catch(err){toast(err.message,true)}
+});
+$('#capStage').addEventListener('wheel',e=>{
+  if(capInst==null)return;
+  e.preventDefault();
+  const now=Date.now();if(now-capWheelLock<220)return;
+  capWheelLock=now;
+  if(e.deltaY>0)capSwipe(480,380,480,180,260);
+  else if(e.deltaY<0)capSwipe(480,180,480,380,260);
+},{passive:false});
 $$('[data-key]').forEach(b=>b.onclick=async()=>{try{await api(`/instances/${state.detail}/key/${b.dataset.key}`,{});setTimeout(()=>capture(true),500)}catch(e){toast(e.message,true)}});
 async function loadLog(){
   const n=state.detail;if(n==null)return;const box=$('#log');

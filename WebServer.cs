@@ -139,6 +139,14 @@ internal static partial class Program
             if(point.X is <0 or >=960 || point.Y is <0 or >=540) throw new ArgumentException(T("좌표가 화면 밖입니다.","座標が画面の外です。","The point is outside the screen."));
             return Ok(await ManualInput(n,$"input tap {point.X} {point.Y}"));
         });
+        api.MapPost("/instances/{n:int}/swipe",async(int n,SwipeRequest swipe)=>
+        {
+            if(swipe.X1 is <0 or >=960 || swipe.Y1 is <0 or >=540 || swipe.X2 is <0 or >=960 || swipe.Y2 is <0 or >=540)
+                throw new ArgumentException(T("좌표가 화면 밖입니다.","座標が画面の外です。","The point is outside the screen."));
+            var duration=Math.Clamp(swipe.DurationMs??300,100,1500);
+            return Ok(await ManualInput(n,$"input swipe {swipe.X1} {swipe.Y1} {swipe.X2} {swipe.Y2} {duration}"));
+        });
+        api.MapPost("/instances/{n:int}/captcha/refresh",async(int n)=>Results.Json(await RefreshCaptchaForInstance(n)));
         api.MapPost("/instances/{n:int}/key/{key}",async(int n,string key)=>Ok(await ManualInput(n,"input keyevent "+(key switch { "back"=>4,"home"=>3,"recent"=>187,_=>throw new ArgumentException(T("알 수 없는 키","不明なキー","Unknown key")) }))));
         api.MapGet("/invites/history",(string? q)=>Results.Json(GetGlobalInviteHistory(q)));
         api.MapGet("/invites/global",()=>Results.Json(GetGlobalPoolStatus()));
@@ -178,6 +186,7 @@ internal static partial class Program
     }
 
     record TapPoint(int X,int Y);
+    record SwipeRequest(int X1,int Y1,int X2,int Y2,int? DurationMs);
     record LanguageRequest(string? Language);
     record TabRequest(string? Emulator);
     record SkipGachaRequest(bool SkipGacha);
